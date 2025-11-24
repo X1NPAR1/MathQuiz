@@ -6,24 +6,15 @@ using Rocket.Core.Logging;
 
 namespace MathQuiz.Logic
 {
-    public class PlayerStats
-    {
-        public int TotalWins { get; set; }
-
-        public decimal TotalMoneyEarned { get; set; }
-
-        public int TotalItemsEarned { get; set; }
-    }
-
     public class StatsManager
     {
-        private readonly IStorage storage;
+        private readonly IStorage _storage;
 
-        public Dictionary<string, PlayerStats> Stats { get; }
+        public Dictionary<string, PlayerStats> Stats { get; private set; }
 
         public StatsManager(IStorage storage)
         {
-            this.storage = storage;
+            _storage = storage;
             Stats = new Dictionary<string, PlayerStats>();
         }
 
@@ -31,11 +22,12 @@ namespace MathQuiz.Logic
         {
             try
             {
-                storage.Load(Stats);
+                Stats = _storage.LoadStats() ?? new Dictionary<string, PlayerStats>();
             }
             catch (Exception ex)
             {
-                Logger.LogError("[MathQuiz] Error loading stats: " + ex.Message);
+                Logger.LogError("[MathQuiz][StatsManager] Load error: " + ex.Message);
+                Stats = new Dictionary<string, PlayerStats>();
             }
         }
 
@@ -43,33 +35,39 @@ namespace MathQuiz.Logic
         {
             try
             {
-                storage.Save(Stats);
+                _storage.SaveStats(Stats);
             }
             catch (Exception ex)
             {
-                Logger.LogError("[MathQuiz] Error saving stats: " + ex.Message);
+                Logger.LogError("[MathQuiz][StatsManager] Save error: " + ex.Message);
             }
         }
 
-        public PlayerStats GetOrCreate(string key)
+        public PlayerStats GetOrCreate(string steamId)
         {
+            if (string.IsNullOrEmpty(steamId))
+                return new PlayerStats();
+
             PlayerStats ps;
-            if (!Stats.TryGetValue(key, out ps))
+            if (!Stats.TryGetValue(steamId, out ps))
             {
                 ps = new PlayerStats();
-                Stats[key] = ps;
+                Stats[steamId] = ps;
             }
 
             return ps;
         }
 
-        public List<KeyValuePair<string, PlayerStats>> GetTop(int count)
+        public List<KeyValuePair<string, PlayerStats>> GetTop(int topCount)
         {
+            if (topCount <= 0)
+                topCount = 10;
+
             return Stats
-                .OrderByDescending(kv => kv.Value.TotalWins)
-                .ThenByDescending(kv => kv.Value.TotalMoneyEarned)
-                .ThenByDescending(kv => kv.Value.TotalItemsEarned)
-                .Take(count)
+                .OrderByDescending(x => x.Value.TotalWins)
+                .ThenByDescending(x => x.Value.TotalMoneyEarned)
+                .ThenByDescending(x => x.Value.TotalItemsEarned)
+                .Take(topCount)
                 .ToList();
         }
     }

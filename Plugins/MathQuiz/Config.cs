@@ -11,65 +11,44 @@ namespace MathQuiz
         Both
     }
 
+    public enum StatsStorageMode
+    {
+        Json,
+        MySql
+    }
+
     public class RewardEntry
     {
         public RewardType Type { get; set; }
-
         public decimal MoneyAmount { get; set; }
-
         public ushort ItemId { get; set; }
-
         public byte ItemAmount { get; set; }
     }
 
-    public class MySqlConfig
+    public class MySqlSettings
     {
         public string Host { get; set; }
-
         public ushort Port { get; set; }
-
         public string Database { get; set; }
-
         public string Username { get; set; }
-
         public string Password { get; set; }
-
         public string TableName { get; set; }
     }
 
     public class Config : IRocketPluginConfiguration
     {
         public bool Enabled { get; set; }
-
         public string Language { get; set; }
-
         public string Tag { get; set; }
-
         public string TagColorHex { get; set; }
-
         public string WinnerMessageColorHex { get; set; }
 
         public int IntervalSeconds { get; set; }
-
         public int QuestionTimeoutSeconds { get; set; }
-
-        public int MinNumber { get; set; }
-
-        public int MaxNumber { get; set; }
-
-        public bool UseAddition { get; set; }
-
-        public bool UseSubtraction { get; set; }
-
-        public bool UseMultiplication { get; set; }
-
-        public bool UseDivision { get; set; }
-
         public int MaxAttemptsPerPlayerPerQuestion { get; set; }
 
-        public string StatsStorageMode { get; set; }
-
-        public MySqlConfig MySql { get; set; }
+        public StatsStorageMode StatsStorageMode { get; set; }
+        public MySqlSettings MySql { get; set; }
 
         public int TopCount { get; set; }
 
@@ -79,28 +58,17 @@ namespace MathQuiz
         {
             Enabled = true;
             Language = "tr";
-
-            Tag = "{MathQuiz}";
+            Tag = "[MathQuiz]";
             TagColorHex = "#00FFFF";
             WinnerMessageColorHex = "#00FF00";
 
             IntervalSeconds = 120;
             QuestionTimeoutSeconds = 45;
-
-            MinNumber = 1;
-            MaxNumber = 50;
-
-            UseAddition = true;
-            UseSubtraction = true;
-            UseMultiplication = true;
-            UseDivision = true;
-
             MaxAttemptsPerPlayerPerQuestion = 3;
 
-            StatsStorageMode = "json";
-            TopCount = 10;
+            StatsStorageMode = StatsStorageMode.Json;
 
-            MySql = new MySqlConfig
+            MySql = new MySqlSettings
             {
                 Host = "localhost",
                 Port = 3306,
@@ -109,6 +77,8 @@ namespace MathQuiz
                 Password = "password",
                 TableName = "mathquiz_stats"
             };
+
+            TopCount = 10;
 
             Rewards = new List<RewardEntry>
             {
@@ -123,14 +93,14 @@ namespace MathQuiz
                 {
                     Type = RewardType.Item,
                     MoneyAmount = 0m,
-                    ItemId = 15,
+                    ItemId = 363,
                     ItemAmount = 2
                 },
                 new RewardEntry
                 {
                     Type = RewardType.Both,
-                    MoneyAmount = 10000m,
-                    ItemId = 41,
+                    MoneyAmount = 2500m,
+                    ItemId = 363,
                     ItemAmount = 1
                 }
             };

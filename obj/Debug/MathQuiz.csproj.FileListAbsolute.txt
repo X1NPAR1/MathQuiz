@@ -6,7 +6,6 @@ E:\MathQuiz\bin\Debug\Rocket.API.dll
 E:\MathQuiz\bin\Debug\Rocket.Core.dll
 E:\MathQuiz\bin\Debug\Rocket.Unturned.dll
 E:\MathQuiz\bin\Debug\SDG.NetTransport.dll
-E:\MathQuiz\bin\Debug\Uconomy.dll
 E:\MathQuiz\bin\Debug\UnityEngine.AIModule.dll
 E:\MathQuiz\bin\Debug\UnityEngine.CoreModule.dll
 E:\MathQuiz\bin\Debug\UnityEngine.dll

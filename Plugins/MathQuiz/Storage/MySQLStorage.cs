@@ -1,81 +1,78 @@
-﻿using MathQuiz.Logic;
+﻿using System;
+using System.Collections.Generic;
+using MathQuiz.Logic;
 using MySql.Data.MySqlClient;
 using Rocket.Core.Logging;
-using SDG.Unturned;
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.SqlClient;
 
 namespace MathQuiz.Storage
 {
     public class MySQLStorage : IStorage
     {
-        private readonly Config config;
+        private readonly Config _config;
 
         public MySQLStorage(Config config)
         {
-            this.config = config;
+            _config = config;
+            EnsureTable();
         }
 
-        private string GetConnectionString()
+        private string BuildConnectionString()
         {
-            return
-                "Server=" + config.MySql.Host + ";" +
-                "Port=" + config.MySql.Port + ";" +
-                "Database=" + config.MySql.Database + ";" +
-                "Uid=" + config.MySql.Username + ";" +
-                "Pwd=" + config.MySql.Password + ";";
+            var m = _config.MySql;
+            return $"Server={m.Host};Port={m.Port};Database={m.Database};Uid={m.Username};Pwd={m.Password};SslMode=None;";
         }
 
         private void EnsureTable()
         {
-            using (var conn = new MySqlConnection(GetConnectionString()))
+            try
             {
-                conn.Open();
-
-                string sql =
-                    "CREATE TABLE IF NOT EXISTS `" + config.MySql.TableName + @"` (" +
-                    "  `steamId` VARCHAR(32) NOT NULL," +
-                    "  `totalWins` INT NOT NULL," +
-                    "  `totalMoneyEarned` DECIMAL(18,2) NOT NULL," +
-                    "  `totalItemsEarned` INT NOT NULL," +
-                    "  PRIMARY KEY (`steamId`)" +
-                    ") ENGINE=InnoDB DEFAULT CHARSET=utf8;";
-
-                using (var cmd = new MySqlCommand(sql, conn))
+                using (var connection = new MySqlConnection(BuildConnectionString()))
                 {
-                    cmd.ExecuteNonQuery();
+                    connection.Open();
+
+                    string sql =
+                        $"CREATE TABLE IF NOT EXISTS `{_config.MySql.TableName}` (" +
+                        " `SteamId` VARCHAR(32) NOT NULL," +
+                        " `TotalWins` INT NOT NULL DEFAULT 0," +
+                        " `TotalMoneyEarned` DECIMAL(18,2) NOT NULL DEFAULT 0," +
+                        " `TotalItemsEarned` INT NOT NULL DEFAULT 0," +
+                        " PRIMARY KEY (`SteamId`)" +
+                        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;";
+
+                    using (var cmd = new MySqlCommand(sql, connection))
+                    {
+                        cmd.ExecuteNonQuery();
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError("[MathQuiz][MySQLStorage] EnsureTable error: " + ex.Message);
             }
         }
 
-        public void Load(Dictionary<string, PlayerStats> target)
+        public Dictionary<string, PlayerStats> LoadStats()
         {
-            target.Clear();
+            var result = new Dictionary<string, PlayerStats>();
 
             try
             {
-                EnsureTable();
-
-                using (var conn = new MySqlConnection(GetConnectionString()))
+                using (var connection = new MySqlConnection(BuildConnectionString()))
                 {
-                    conn.Open();
+                    connection.Open();
 
-                    string sql = "SELECT steamId, totalWins, totalMoneyEarned, totalItemsEarned FROM `" +
-                                 config.MySql.TableName + "`;";
-
-                    using (var cmd = new MySqlCommand(sql, conn))
+                    string sql = $"SELECT SteamId, TotalWins, TotalMoneyEarned, TotalItemsEarned FROM `{_config.MySql.TableName}`;";
+                    using (var cmd = new MySqlCommand(sql, connection))
                     using (var reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
-                            string steamId = reader.GetString("steamId");
-                            int wins = reader.GetInt32("totalWins");
-                            decimal money = reader.GetDecimal("totalMoneyEarned");
-                            int items = reader.GetInt32("totalItemsEarned");
+                            string steamId = reader.GetString("SteamId");
+                            int wins = reader.GetInt32("TotalWins");
+                            decimal money = reader.GetDecimal("TotalMoneyEarned");
+                            int items = reader.GetInt32("TotalItemsEarned");
 
-                            target[steamId] = new PlayerStats
+                            result[steamId] = new PlayerStats
                             {
                                 TotalWins = wins,
                                 TotalMoneyEarned = money,
@@ -84,62 +81,55 @@ namespace MathQuiz.Storage
                         }
                     }
                 }
-
-                Logger.Log("[MathQuiz] Loaded " + target.Count + " player stats from MySQL.");
             }
             catch (Exception ex)
             {
-                Logger.LogError("[MathQuiz] Error loading MySQL stats: " + ex.Message);
+                Logger.LogError("[MathQuiz][MySQLStorage] LoadStats error: " + ex.Message);
             }
+
+            return result;
         }
 
-        public void Save(Dictionary<string, PlayerStats> source)
+        public void SaveStats(Dictionary<string, PlayerStats> stats)
         {
+            if (stats == null || stats.Count == 0)
+            {
+                return;
+            }
+
             try
             {
-                EnsureTable();
-
-                using (var conn = new MySqlConnection(GetConnectionString()))
+                using (var connection = new MySqlConnection(BuildConnectionString()))
                 {
-                    conn.Open();
+                    connection.Open();
 
-                    using (var tx = conn.BeginTransaction())
+                    foreach (var kv in stats)
                     {
-                        string deleteSql = "DELETE FROM `" + config.MySql.TableName + "`;";
-                        using (var deleteCmd = new MySqlCommand(deleteSql, conn, tx))
+                        string steamId = kv.Key;
+                        PlayerStats s = kv.Value;
+
+                        string sql =
+                            $"INSERT INTO `{_config.MySql.TableName}` " +
+                            "(SteamId, TotalWins, TotalMoneyEarned, TotalItemsEarned) " +
+                            "VALUES (@SteamId, @Wins, @Money, @Items) " +
+                            "ON DUPLICATE KEY UPDATE " +
+                            "TotalWins=@Wins, TotalMoneyEarned=@Money, TotalItemsEarned=@Items;";
+
+                        using (var cmd = new MySqlCommand(sql, connection))
                         {
-                            deleteCmd.ExecuteNonQuery();
+                            cmd.Parameters.Add("@SteamId", MySqlDbType.VarChar).Value = steamId;
+                            cmd.Parameters.Add("@Wins", MySqlDbType.Int32).Value = s.TotalWins;
+                            cmd.Parameters.Add("@Money", MySqlDbType.Decimal).Value = s.TotalMoneyEarned;
+                            cmd.Parameters.Add("@Items", MySqlDbType.Int32).Value = s.TotalItemsEarned;
+
+                            cmd.ExecuteNonQuery();
                         }
-
-                        string insertSql =
-                            "INSERT INTO `" + config.MySql.TableName +
-                            "` (steamId, totalWins, totalMoneyEarned, totalItemsEarned) " +
-                            "VALUES (@steamId, @wins, @money, @items);";
-
-                        using (var insertCmd = new MySqlCommand(insertSql, conn, tx))
-                        {
-                            insertCmd.Parameters.Add("@steamId", MySqlDbType.VarChar);
-                            insertCmd.Parameters.Add("@wins", MySqlDbType.Int32);
-                            insertCmd.Parameters.Add("@money", MySqlDbType.Decimal);
-                            insertCmd.Parameters.Add("@items", MySqlDbType.Int32);
-
-                            foreach (var kv in source)
-                            {
-                                insertCmd.Parameters["@steamId"].Value = kv.Key;
-                                insertCmd.Parameters["@wins"].Value = kv.Value.TotalWins;
-                                insertCmd.Parameters["@money"].Value = kv.Value.TotalMoneyEarned;
-                                insertCmd.Parameters["@items"].Value = kv.Value.TotalItemsEarned;
-                                insertCmd.ExecuteNonQuery();
-                            }
-                        }
-
-                        tx.Commit();
                     }
                 }
             }
             catch (Exception ex)
             {
-                Logger.LogError("[MathQuiz] Error saving MySQL stats: " + ex.Message);
+                Logger.LogError("[MathQuiz][MySQLStorage] SaveStats error: " + ex.Message);
             }
         }
     }

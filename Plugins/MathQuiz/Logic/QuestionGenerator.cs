@@ -1,90 +1,57 @@
 ﻿using System;
+using Rocket.Core.Logging;
 
 namespace MathQuiz.Logic
 {
     public static class QuestionGenerator
     {
-        private static readonly Random Random = new Random();
+        private static readonly Random random = new Random();
 
         public static bool Generate(Config config, out string expression, out int answer)
         {
             expression = string.Empty;
             answer = 0;
 
-            int min = config.MinNumber;
-            int max = config.MaxNumber;
-
-            if (min <= 0)
+            try
             {
-                min = 1;
-            }
+                int a = random.Next(1, 50);
+                int b = random.Next(1, 50);
+                int op = random.Next(0, 4);
 
-            if (max <= min)
-            {
-                max = min + 1;
-            }
-
-            var ops = new System.Collections.Generic.List<char>();
-
-            if (config.UseAddition) ops.Add('+');
-            if (config.UseSubtraction) ops.Add('-');
-            if (config.UseMultiplication) ops.Add('*');
-            if (config.UseDivision) ops.Add('/');
-
-            if (ops.Count == 0)
-            {
-                ops.Add('+');
-            }
-
-            char op = ops[Random.Next(ops.Count)];
-
-            int a;
-            int b;
-
-            if (op == '+')
-            {
-                a = Random.Next(min, max + 1);
-                b = Random.Next(min, max + 1);
-                answer = a + b;
-                expression = a + " + " + b;
-                return true;
-            }
-
-            if (op == '-')
-            {
-                a = Random.Next(min, max + 1);
-                b = Random.Next(min, max + 1);
-                if (b > a)
+                switch (op)
                 {
-                    int t = a;
-                    a = b;
-                    b = t;
+                    case 0:
+                        expression = a + " + " + b;
+                        answer = a + b;
+                        return true;
+
+                    case 1:
+                        expression = a + " - " + b;
+                        answer = a - b;
+                        return true;
+
+                    case 2:
+                        expression = a + " x " + b;
+                        answer = a * b;
+                        return true;
+
+                    case 3:
+                        // divide
+                        b = random.Next(1, 10);
+                        int result = random.Next(1, 10);
+                        a = result * b;
+                        expression = a + " / " + b;
+                        answer = result;
+                        return true;
                 }
 
-                answer = a - b;
-                expression = a + " - " + b;
-                return true;
+                return false;
             }
-
-            if (op == '*')
+            catch (Exception ex)
             {
-                a = Random.Next(min, max + 1);
-                b = Random.Next(min, max + 1);
-                answer = a * b;
-                expression = a + " x " + b;
-                return true;
+                Logger.LogError("[MathQuiz][QuestionGenerator] Error generating question: " + ex.Message);
+                return false;
             }
-
-            int divisor = Random.Next(min, max + 1);
-            if (divisor == 0)
-                divisor = 1;
-
-            int quotient = Random.Next(min, max + 1);
-            int dividend = divisor * quotient;
-
-            answer = quotient;
-            expression = dividend + " / " + divisor;
-            return true;
         }
     }
 }

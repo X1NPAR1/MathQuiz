@@ -133,6 +133,7 @@
     <Compile Include="Plugins\MathQuiz\Commands\CommandMath.cs" />
     <Compile Include="Plugins\MathQuiz\Commands\CommandStats.cs" />
     <Compile Include="Plugins\MathQuiz\Commands\CommandTop.cs" />
+    <Compile Include="Plugins\MathQuiz\Logic\PlayerStats.cs" />
     <Compile Include="Plugins\MathQuiz\Logic\QuestionGenerator.cs" />
     <Compile Include="Plugins\MathQuiz\Logic\StatsManager.cs" />
     <Compile Include="Plugins\MathQuiz\Config.cs" />

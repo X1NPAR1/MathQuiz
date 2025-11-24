@@ -5,7 +5,6 @@ using fr34kyn01535.Uconomy;
 using MathQuiz.Logic;
 using MathQuiz.Storage;
 using Newtonsoft.Json;
-using System.Reflection;
 using Rocket.API;
 using Rocket.API.Collections;
 using Rocket.Core.Plugins;
@@ -23,31 +22,35 @@ namespace MathQuiz
     {
         public static MathQuizPlugin Instance { get; private set; }
 
-        private readonly System.Random random = new System.Random();
+        private readonly System.Random _random = new System.Random();
 
-        private Timer questionTimer;
-        private Timer timeoutTimer;
+        private Timer _questionTimer;
+        private Timer _timeoutTimer;
 
-        private bool questionActive;
-        private string currentExpression;
-        private int currentAnswer;
-        private DateTime questionStartTime;
+        private readonly object _timerLock = new object();
+        private readonly object _stateLock = new object();
 
-        private readonly System.Collections.Generic.Dictionary<ulong, int> attemptsCurrentQuestion =
+        private bool _questionActive;
+        private string _currentExpression;
+        private int _currentAnswer;
+        private DateTime _questionStartTime;
+
+        private readonly System.Collections.Generic.Dictionary<ulong, int> _attemptsCurrentQuestion =
             new System.Collections.Generic.Dictionary<ulong, int>();
 
-        private StatsManager statsManager;
-        private IStorage storage;
+        private StatsManager _statsManager;
+        private IStorage _storage;
 
-        private Color tagColor;
-        private Color winnerColor;
+        private Color _tagColor;
+        private Color _winnerColor;
 
         private string StatsFilePath
         {
             get
             {
-                string root = AppDomain.CurrentDomain.BaseDirectory;
-                return Path.Combine(root, "Rocket", "Plugins", "MathQuiz", "MathQuizStats.json");
+                string root = System.IO.Directory.GetCurrentDirectory();
+                string path = Path.Combine(root, "Rocket", "Plugins", "MathQuiz", "MathQuizStats.json");
+                return path;
             }
         }
 
@@ -56,6 +59,8 @@ namespace MathQuiz
             Instance = this;
 
             PrintStartupBanner();
+
+            ValidateConfig();
 
             InitColors();
 
@@ -72,23 +77,26 @@ namespace MathQuiz
         {
             UnturnedPlayerEvents.OnPlayerChatted -= OnPlayerChatted;
 
-            if (questionTimer != null)
+            lock (_timerLock)
             {
-                questionTimer.Stop();
-                questionTimer.Dispose();
-                questionTimer = null;
+                if (_questionTimer != null)
+                {
+                    _questionTimer.Stop();
+                    _questionTimer.Dispose();
+                    _questionTimer = null;
+                }
+
+                if (_timeoutTimer != null)
+                {
+                    _timeoutTimer.Stop();
+                    _timeoutTimer.Dispose();
+                    _timeoutTimer = null;
+                }
             }
 
-            if (timeoutTimer != null)
+            if (_statsManager != null)
             {
-                timeoutTimer.Stop();
-                timeoutTimer.Dispose();
-                timeoutTimer = null;
-            }
-
-            if (statsManager != null)
-            {
-                statsManager.Save();
+                _statsManager.Save();
             }
 
             Instance = null;
@@ -107,35 +115,79 @@ namespace MathQuiz
             Logger.Log("Math Plugin - Made by XINPARI <3");
         }
 
+        private void ValidateConfig()
+        {
+            var cfg = Configuration.Instance;
+
+            if (cfg.IntervalSeconds <= 0)
+            {
+                cfg.IntervalSeconds = 120;
+                Logger.LogWarning("[MathQuiz] IntervalSeconds was invalid, set to 120.");
+            }
+
+            if (cfg.QuestionTimeoutSeconds <= 0)
+            {
+                cfg.QuestionTimeoutSeconds = 45;
+                Logger.LogWarning("[MathQuiz] QuestionTimeoutSeconds was invalid, set to 45.");
+            }
+
+            if (cfg.MaxAttemptsPerPlayerPerQuestion < 0)
+            {
+                cfg.MaxAttemptsPerPlayerPerQuestion = 0;
+                Logger.LogWarning("[MathQuiz] MaxAttemptsPerPlayerPerQuestion < 0, set to 0 (unlimited).");
+            }
+
+            if (cfg.TopCount <= 0)
+            {
+                cfg.TopCount = 10;
+            }
+
+            if (cfg.Rewards == null)
+            {
+                cfg.Rewards = new System.Collections.Generic.List<RewardEntry>();
+            }
+        }
+
         private void InitColors()
         {
-            tagColor = HexToColorOrDefault(Configuration.Instance.TagColorHex, Color.cyan);
-            winnerColor = HexToColorOrDefault(Configuration.Instance.WinnerMessageColorHex, Color.green);
+            _tagColor = HexToColorOrDefault(Configuration.Instance.TagColorHex, Color.cyan);
+            _winnerColor = HexToColorOrDefault(Configuration.Instance.WinnerMessageColorHex, Color.green);
         }
 
         private void InitStorageAndStats()
         {
-            string mode = Configuration.Instance.StatsStorageMode;
-            if (string.IsNullOrEmpty(mode))
+            try
             {
-                mode = "json";
+                if (Configuration.Instance.StatsStorageMode == StatsStorageMode.MySql)
+                {
+                    if (Configuration.Instance.MySql == null ||
+                        string.IsNullOrEmpty(Configuration.Instance.MySql.Host) ||
+                        string.IsNullOrEmpty(Configuration.Instance.MySql.Database) ||
+                        string.IsNullOrEmpty(Configuration.Instance.MySql.Username))
+                    {
+                        Logger.LogWarning("[MathQuiz] MySQL settings invalid. Falling back to JSON storage.");
+                        _storage = new JSONStorage(StatsFilePath);
+                    }
+                    else
+                    {
+                        _storage = new MySQLStorage(Configuration.Instance);
+                    }
+                }
+                else
+                {
+                    _storage = new JSONStorage(StatsFilePath);
+                }
+
+                _statsManager = new StatsManager(_storage);
+                _statsManager.Load();
             }
-
-            mode = mode.ToLowerInvariant();
-
-            if (mode == "mysql")
+            catch (Exception ex)
             {
-                storage = new MySQLStorage(Configuration.Instance);
-                Logger.Log("[MathQuiz] Using MySQL storage.");
+                Logger.LogError("[MathQuiz] InitStorageAndStats error, falling back to JSON: " + ex.Message);
+                _storage = new JSONStorage(StatsFilePath);
+                _statsManager = new StatsManager(_storage);
+                _statsManager.Load();
             }
-            else
-            {
-                storage = new JSONStorage(StatsFilePath);
-                Logger.Log("[MathQuiz] Using JSON storage.");
-            }
-
-            statsManager = new StatsManager(storage);
-            statsManager.Load();
         }
 
         public override TranslationList DefaultTranslations
@@ -222,23 +274,20 @@ namespace MathQuiz
                 return;
             }
 
-            if (Configuration.Instance.IntervalSeconds <= 0)
+            lock (_timerLock)
             {
-                Logger.Log("[MathQuiz] IntervalSeconds must be > 0.");
-                return;
-            }
+                if (_questionTimer != null)
+                {
+                    _questionTimer.Stop();
+                    _questionTimer.Dispose();
+                    _questionTimer = null;
+                }
 
-            if (questionTimer != null)
-            {
-                questionTimer.Stop();
-                questionTimer.Dispose();
-                questionTimer = null;
+                _questionTimer = new Timer(Configuration.Instance.IntervalSeconds * 1000);
+                _questionTimer.AutoReset = true;
+                _questionTimer.Elapsed += OnQuestionTimerElapsed;
+                _questionTimer.Start();
             }
-
-            questionTimer = new Timer(Configuration.Instance.IntervalSeconds * 1000);
-            questionTimer.AutoReset = true;
-            questionTimer.Elapsed += OnQuestionTimerElapsed;
-            questionTimer.Start();
         }
 
         private void OnQuestionTimerElapsed(object sender, ElapsedEventArgs e)
@@ -251,10 +300,13 @@ namespace MathQuiz
             if (!Configuration.Instance.Enabled)
                 return;
 
-            if (questionActive)
-                return;
+            lock (_stateLock)
+            {
+                if (_questionActive)
+                    return;
 
-            StartQuestionInternal();
+                StartQuestionInternal();
+            }
         }
 
         public void AskNewQuestionFromCommand(IRocketPlayer caller)
@@ -265,15 +317,18 @@ namespace MathQuiz
                 return;
             }
 
-            if (questionActive)
+            lock (_stateLock)
             {
-                UnturnedChat.Say(caller, TL("already_active", Configuration.Instance.Tag), Color.yellow);
-                return;
+                if (_questionActive)
+                {
+                    UnturnedChat.Say(caller, TL("already_active", Configuration.Instance.Tag), Color.yellow);
+                    return;
+                }
+
+                StartQuestionInternal();
             }
 
-            StartQuestionInternal();
-
-            UnturnedChat.Say(caller, TL("mathask_started", Configuration.Instance.Tag), tagColor);
+            UnturnedChat.Say(caller, TL("mathask_started", Configuration.Instance.Tag), _tagColor);
         }
 
         private void StartQuestionInternal()
@@ -293,30 +348,33 @@ namespace MathQuiz
                 return;
             }
 
-            currentExpression = expr;
-            currentAnswer = ans;
-            questionActive = true;
-            questionStartTime = DateTime.UtcNow;
+            _currentExpression = expr;
+            _currentAnswer = ans;
+            _questionActive = true;
+            _questionStartTime = DateTime.UtcNow;
 
-            attemptsCurrentQuestion.Clear();
+            _attemptsCurrentQuestion.Clear();
 
-            if (timeoutTimer != null)
+            lock (_timerLock)
             {
-                timeoutTimer.Stop();
-                timeoutTimer.Dispose();
-                timeoutTimer = null;
+                if (_timeoutTimer != null)
+                {
+                    _timeoutTimer.Stop();
+                    _timeoutTimer.Dispose();
+                    _timeoutTimer = null;
+                }
+
+                if (Configuration.Instance.QuestionTimeoutSeconds > 0)
+                {
+                    _timeoutTimer = new Timer(Configuration.Instance.QuestionTimeoutSeconds * 1000);
+                    _timeoutTimer.AutoReset = false;
+                    _timeoutTimer.Elapsed += OnTimeoutElapsed;
+                    _timeoutTimer.Start();
+                }
             }
 
-            if (Configuration.Instance.QuestionTimeoutSeconds > 0)
-            {
-                timeoutTimer = new Timer(Configuration.Instance.QuestionTimeoutSeconds * 1000);
-                timeoutTimer.AutoReset = false;
-                timeoutTimer.Elapsed += OnTimeoutElapsed;
-                timeoutTimer.Start();
-            }
-
-            string msg = TL("question_format", Configuration.Instance.Tag, currentExpression);
-            UnturnedChat.Say(msg, tagColor);
+            string msg = TL("question_format", Configuration.Instance.Tag, _currentExpression);
+            UnturnedChat.Say(msg, _tagColor);
         }
 
         private void OnTimeoutElapsed(object sender, ElapsedEventArgs e)
@@ -326,26 +384,28 @@ namespace MathQuiz
 
         private void HandleTimeout()
         {
-            if (!questionActive)
-                return;
+            lock (_stateLock)
+            {
+                if (!_questionActive)
+                    return;
 
-            questionActive = false;
-            attemptsCurrentQuestion.Clear();
+                _questionActive = false;
+                _attemptsCurrentQuestion.Clear();
+            }
 
-            string msg = TL("timeout", Configuration.Instance.Tag, currentAnswer);
+            string msg = TL("timeout", Configuration.Instance.Tag, _currentAnswer);
             UnturnedChat.Say(msg, Color.yellow);
         }
 
         private void OnPlayerChatted(UnturnedPlayer player, ref Color color, string message, EChatMode mode, ref bool cancel)
         {
+            // Direkt sayı ile cevaplama iptal. /cevap ve /answer komutları kullanılıyor.
         }
 
         public void TryAnswer(IRocketPlayer caller, string answerText)
         {
-            if (!questionActive)
-            {
+            if (!Configuration.Instance.Enabled)
                 return;
-            }
 
             if (string.IsNullOrWhiteSpace(answerText))
             {
@@ -364,34 +424,50 @@ namespace MathQuiz
             if (uPlayer == null)
                 return;
 
-            ulong steamId = uPlayer.CSteamID.m_SteamID;
+            bool correct;
 
-            int attempts;
-            attemptsCurrentQuestion.TryGetValue(steamId, out attempts);
-
-            if (Configuration.Instance.MaxAttemptsPerPlayerPerQuestion > 0 &&
-                attempts >= Configuration.Instance.MaxAttemptsPerPlayerPerQuestion)
+            lock (_stateLock)
             {
-                UnturnedChat.Say(caller, TL("attempts_limit", Configuration.Instance.Tag), Color.yellow);
-                return;
+                if (!_questionActive)
+                {
+                    return;
+                }
+
+                ulong steamId = uPlayer.CSteamID.m_SteamID;
+                int attempts;
+                _attemptsCurrentQuestion.TryGetValue(steamId, out attempts);
+
+                if (Configuration.Instance.MaxAttemptsPerPlayerPerQuestion > 0 &&
+                    attempts >= Configuration.Instance.MaxAttemptsPerPlayerPerQuestion)
+                {
+                    UnturnedChat.Say(caller, TL("attempts_limit", Configuration.Instance.Tag), Color.yellow);
+                    return;
+                }
+
+                attempts++;
+                _attemptsCurrentQuestion[steamId] = attempts;
+
+                correct = (value == _currentAnswer);
+                if (correct)
+                {
+                    _questionActive = false;
+                    _attemptsCurrentQuestion.Clear();
+
+                    lock (_timerLock)
+                    {
+                        if (_timeoutTimer != null)
+                        {
+                            _timeoutTimer.Stop();
+                            _timeoutTimer.Dispose();
+                            _timeoutTimer = null;
+                        }
+                    }
+                }
             }
 
-            attempts++;
-            attemptsCurrentQuestion[steamId] = attempts;
-
-            if (value != currentAnswer)
+            if (!correct)
             {
                 return;
-            }
-
-            questionActive = false;
-            attemptsCurrentQuestion.Clear();
-
-            if (timeoutTimer != null)
-            {
-                timeoutTimer.Stop();
-                timeoutTimer.Dispose();
-                timeoutTimer = null;
             }
 
             HandleCorrectAnswer(uPlayer);
@@ -402,10 +478,10 @@ namespace MathQuiz
             if (player == null)
                 return;
 
-            string suffix = TL("winner_suffix", currentAnswer);
+            string suffix = TL("winner_suffix", _currentAnswer);
             string text = Configuration.Instance.Tag + " > " + player.CharacterName + " " + suffix;
 
-            UnturnedChat.Say(text, winnerColor);
+            UnturnedChat.Say(text, _winnerColor);
 
             RewardEntry reward = PickRandomReward();
             if (reward == null)
@@ -425,7 +501,7 @@ namespace MathQuiz
             }
 
             string key = player.CSteamID.ToString();
-            PlayerStats ps = statsManager.GetOrCreate(key);
+            PlayerStats ps = _statsManager.GetOrCreate(key);
             ps.TotalWins++;
 
             if (reward.Type == RewardType.Money || reward.Type == RewardType.Both)
@@ -438,7 +514,7 @@ namespace MathQuiz
                 ps.TotalItemsEarned += reward.ItemAmount;
             }
 
-            statsManager.Save();
+            _statsManager.Save();
         }
 
         private RewardEntry PickRandomReward()
@@ -446,7 +522,7 @@ namespace MathQuiz
             if (Configuration.Instance.Rewards == null || Configuration.Instance.Rewards.Count == 0)
                 return null;
 
-            int index = random.Next(Configuration.Instance.Rewards.Count);
+            int index = _random.Next(Configuration.Instance.Rewards.Count);
             return Configuration.Instance.Rewards[index];
         }
 
@@ -459,7 +535,7 @@ namespace MathQuiz
 
                 if (Uconomy.Instance == null || Uconomy.Instance.Database == null)
                 {
-                    Logger.LogWarning("[MathQuiz] Uconomy is not available, but money reward is configured.");
+                    Logger.LogWarning("[MathQuiz] Uconomy not available, money reward skipped.");
                     return;
                 }
 
@@ -468,7 +544,7 @@ namespace MathQuiz
 
                 UnturnedChat.Say(
                     TL("winner_money", Configuration.Instance.Tag, player.CharacterName, amount),
-                    winnerColor);
+                    _winnerColor);
             }
             catch (Exception ex)
             {
@@ -490,7 +566,7 @@ namespace MathQuiz
 
                 UnturnedChat.Say(
                     TL("winner_item", Configuration.Instance.Tag, player.CharacterName, itemId, amount),
-                    winnerColor);
+                    _winnerColor);
             }
             catch (Exception ex)
             {
@@ -501,12 +577,12 @@ namespace MathQuiz
         public void ShowStats(IRocketPlayer caller)
         {
             var uPlayer = caller as UnturnedPlayer;
-            if (uPlayer == null)
+            if (uPlayer == null || _statsManager == null)
                 return;
 
             string key = uPlayer.CSteamID.ToString();
             PlayerStats ps;
-            if (!statsManager.Stats.TryGetValue(key, out ps))
+            if (!_statsManager.Stats.TryGetValue(key, out ps))
             {
                 ps = new PlayerStats();
             }
@@ -516,12 +592,15 @@ namespace MathQuiz
                 ps.TotalMoneyEarned,
                 ps.TotalItemsEarned);
 
-            UnturnedChat.Say(caller, msg, tagColor);
+            UnturnedChat.Say(caller, msg, _tagColor);
         }
 
         public void ShowTop(IRocketPlayer caller)
         {
-            var topList = statsManager.GetTop(Configuration.Instance.TopCount);
+            if (_statsManager == null)
+                return;
+
+            var topList = _statsManager.GetTop(Configuration.Instance.TopCount);
 
             if (topList.Count == 0)
             {
@@ -531,7 +610,7 @@ namespace MathQuiz
 
             UnturnedChat.Say(caller,
                 TL("top_header", Configuration.Instance.Tag, Configuration.Instance.TopCount),
-                tagColor);
+                _tagColor);
 
             int rank = 1;
             foreach (var kv in topList)
@@ -540,14 +619,22 @@ namespace MathQuiz
                 PlayerStats ps = kv.Value;
 
                 string name = steamId;
-                SteamPlayer sp = PlayerTool.getSteamPlayer(new Steamworks.CSteamID(ulong.Parse(steamId)));
-                if (sp != null)
+
+                try
                 {
-                    name = sp.playerID.characterName;
+                    SteamPlayer sp = PlayerTool.getSteamPlayer(new Steamworks.CSteamID(ulong.Parse(steamId)));
+                    if (sp != null)
+                    {
+                        name = sp.playerID.characterName;
+                    }
+                }
+                catch
+                {
+                    name = steamId;
                 }
 
                 string line = TL("top_entry", rank, name, ps.TotalWins, ps.TotalMoneyEarned, ps.TotalItemsEarned);
-                UnturnedChat.Say(caller, line, tagColor);
+                UnturnedChat.Say(caller, line, _tagColor);
 
                 rank++;
             }

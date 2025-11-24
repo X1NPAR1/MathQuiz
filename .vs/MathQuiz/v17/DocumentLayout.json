@@ -3,20 +3,52 @@
   "WorkspaceRootPath": "E:\\MathQuiz\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|E:\\MathQuiz\\plugins\\mathquiz\\mathquizplugin.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|solutionrelative:plugins\\mathquiz\\mathquizplugin.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|e:\\mathquiz\\plugins\\mathquiz\\commands\\commandtop.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|solutionrelative:plugins\\mathquiz\\commands\\commandtop.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|e:\\mathquiz\\plugins\\mathquiz\\commands\\commandstats.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|E:\\MathQuiz\\plugins\\mathquiz\\commands\\commandstats.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|solutionrelative:plugins\\mathquiz\\commands\\commandstats.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|e:\\mathquiz\\plugins\\mathquiz\\commands\\commandmath.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|E:\\MathQuiz\\plugins\\mathquiz\\commands\\commandmath.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|solutionrelative:plugins\\mathquiz\\commands\\commandmath.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|e:\\mathquiz\\plugins\\mathquiz\\mathquizplugin.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|solutionrelative:plugins\\mathquiz\\mathquizplugin.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|e:\\mathquiz\\plugins\\mathquiz\\commands\\commandanswer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|solutionrelative:plugins\\mathquiz\\commands\\commandanswer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|e:\\mathquiz\\plugins\\mathquiz\\logic\\questiongenerator.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|solutionrelative:plugins\\mathquiz\\logic\\questiongenerator.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|e:\\mathquiz\\plugins\\mathquiz\\logic\\statsmanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|solutionrelative:plugins\\mathquiz\\logic\\statsmanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|e:\\mathquiz\\plugins\\mathquiz\\storage\\mysqlstorage.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|solutionrelative:plugins\\mathquiz\\storage\\mysqlstorage.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|e:\\mathquiz\\plugins\\mathquiz\\storage\\jsonstorage.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|solutionrelative:plugins\\mathquiz\\storage\\jsonstorage.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|e:\\mathquiz\\plugins\\mathquiz\\storage\\istorage.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|solutionrelative:plugins\\mathquiz\\storage\\istorage.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|e:\\mathquiz\\plugins\\mathquiz\\logic\\playerstats.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|solutionrelative:plugins\\mathquiz\\logic\\playerstats.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|e:\\mathquiz\\plugins\\mathquiz\\config.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6B992525-C286-4C08-8F92-C5DA3631D309}|MathQuiz.csproj|solutionrelative:plugins\\mathquiz\\config.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -26,8 +58,60 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 2,
+          "SelectedChildIndex": 8,
           "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "CommandAnswer.cs",
+              "DocumentMoniker": "E:\\MathQuiz\\Plugins\\MathQuiz\\Commands\\CommandAnswer.cs",
+              "RelativeDocumentMoniker": "Plugins\\MathQuiz\\Commands\\CommandAnswer.cs",
+              "ToolTip": "E:\\MathQuiz\\Plugins\\MathQuiz\\Commands\\CommandAnswer.cs",
+              "RelativeToolTip": "Plugins\\MathQuiz\\Commands\\CommandAnswer.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAIwB4AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-24T02:10:40.71Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "QuestionGenerator.cs",
+              "DocumentMoniker": "E:\\MathQuiz\\Plugins\\MathQuiz\\Logic\\QuestionGenerator.cs",
+              "RelativeDocumentMoniker": "Plugins\\MathQuiz\\Logic\\QuestionGenerator.cs",
+              "ToolTip": "E:\\MathQuiz\\Plugins\\MathQuiz\\Logic\\QuestionGenerator.cs",
+              "RelativeToolTip": "Plugins\\MathQuiz\\Logic\\QuestionGenerator.cs",
+              "ViewState": "AgIAAAgAAAAAAAAAAADwvzkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-24T02:10:19.314Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "StatsManager.cs",
+              "DocumentMoniker": "E:\\MathQuiz\\Plugins\\MathQuiz\\Logic\\StatsManager.cs",
+              "RelativeDocumentMoniker": "Plugins\\MathQuiz\\Logic\\StatsManager.cs",
+              "ToolTip": "E:\\MathQuiz\\Plugins\\MathQuiz\\Logic\\StatsManager.cs",
+              "RelativeToolTip": "Plugins\\MathQuiz\\Logic\\StatsManager.cs",
+              "ViewState": "AgIAABkAAAAAAAAAAADwv0oAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-24T02:10:12.811Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "MySQLStorage.cs",
+              "DocumentMoniker": "E:\\MathQuiz\\Plugins\\MathQuiz\\Storage\\MySQLStorage.cs",
+              "RelativeDocumentMoniker": "Plugins\\MathQuiz\\Storage\\MySQLStorage.cs",
+              "ToolTip": "E:\\MathQuiz\\Plugins\\MathQuiz\\Storage\\MySQLStorage.cs",
+              "RelativeToolTip": "Plugins\\MathQuiz\\Storage\\MySQLStorage.cs",
+              "ViewState": "AgIAAFwAAAAAAAAAAAAywIgAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-24T02:09:57.29Z",
+              "EditorCaption": ""
+            },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
@@ -35,38 +119,12 @@
             {
               "$type": "Document",
               "DocumentIndex": 2,
-              "Title": "CommandMath.cs",
-              "DocumentMoniker": "E:\\MathQuiz\\Plugins\\MathQuiz\\Commands\\CommandMath.cs",
-              "RelativeDocumentMoniker": "Plugins\\MathQuiz\\Commands\\CommandMath.cs",
-              "ToolTip": "E:\\MathQuiz\\Plugins\\MathQuiz\\Commands\\CommandMath.cs",
-              "RelativeToolTip": "Plugins\\MathQuiz\\Commands\\CommandMath.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-11-23T21:50:06.945Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "CommandTop.cs",
-              "DocumentMoniker": "E:\\MathQuiz\\Plugins\\MathQuiz\\Commands\\CommandTop.cs",
-              "RelativeDocumentMoniker": "Plugins\\MathQuiz\\Commands\\CommandTop.cs",
-              "ToolTip": "E:\\MathQuiz\\Plugins\\MathQuiz\\Commands\\CommandTop.cs",
-              "RelativeToolTip": "Plugins\\MathQuiz\\Commands\\CommandTop.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-11-23T21:50:03.456Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
               "Title": "CommandStats.cs",
               "DocumentMoniker": "E:\\MathQuiz\\Plugins\\MathQuiz\\Commands\\CommandStats.cs",
               "RelativeDocumentMoniker": "Plugins\\MathQuiz\\Commands\\CommandStats.cs",
               "ToolTip": "E:\\MathQuiz\\Plugins\\MathQuiz\\Commands\\CommandStats.cs",
               "RelativeToolTip": "Plugins\\MathQuiz\\Commands\\CommandStats.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-11-23T21:50:00.661Z",
               "EditorCaption": ""
@@ -74,14 +132,92 @@
             {
               "$type": "Document",
               "DocumentIndex": 3,
+              "Title": "CommandMath.cs",
+              "DocumentMoniker": "E:\\MathQuiz\\Plugins\\MathQuiz\\Commands\\CommandMath.cs",
+              "RelativeDocumentMoniker": "Plugins\\MathQuiz\\Commands\\CommandMath.cs",
+              "ToolTip": "E:\\MathQuiz\\Plugins\\MathQuiz\\Commands\\CommandMath.cs",
+              "RelativeToolTip": "Plugins\\MathQuiz\\Commands\\CommandMath.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-23T21:50:06.945Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "CommandTop.cs",
+              "DocumentMoniker": "E:\\MathQuiz\\Plugins\\MathQuiz\\Commands\\CommandTop.cs",
+              "RelativeDocumentMoniker": "Plugins\\MathQuiz\\Commands\\CommandTop.cs",
+              "ToolTip": "E:\\MathQuiz\\Plugins\\MathQuiz\\Commands\\CommandTop.cs",
+              "RelativeToolTip": "Plugins\\MathQuiz\\Commands\\CommandTop.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-23T21:50:03.456Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
               "Title": "MathQuizPlugin.cs",
               "DocumentMoniker": "E:\\MathQuiz\\Plugins\\MathQuiz\\MathQuizPlugin.cs",
               "RelativeDocumentMoniker": "Plugins\\MathQuiz\\MathQuizPlugin.cs",
               "ToolTip": "E:\\MathQuiz\\Plugins\\MathQuiz\\MathQuizPlugin.cs",
               "RelativeToolTip": "Plugins\\MathQuiz\\MathQuizPlugin.cs",
-              "ViewState": "AgIAABACAAAAAAAAAADwvz4CAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAABkAAAAAAAAAAAAAADYAAAAJAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-11-23T21:41:24.657Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "JSONStorage.cs",
+              "DocumentMoniker": "E:\\MathQuiz\\Plugins\\MathQuiz\\Storage\\JSONStorage.cs",
+              "RelativeDocumentMoniker": "Plugins\\MathQuiz\\Storage\\JSONStorage.cs",
+              "ToolTip": "E:\\MathQuiz\\Plugins\\MathQuiz\\Storage\\JSONStorage.cs",
+              "RelativeToolTip": "Plugins\\MathQuiz\\Storage\\JSONStorage.cs",
+              "ViewState": "AgIAAB8AAAAAAAAAAADwv1AAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-24T02:09:57.471Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "IStorage.cs",
+              "DocumentMoniker": "E:\\MathQuiz\\Plugins\\MathQuiz\\Storage\\IStorage.cs",
+              "RelativeDocumentMoniker": "Plugins\\MathQuiz\\Storage\\IStorage.cs",
+              "ToolTip": "E:\\MathQuiz\\Plugins\\MathQuiz\\Storage\\IStorage.cs",
+              "RelativeToolTip": "Plugins\\MathQuiz\\Storage\\IStorage.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-24T02:09:51.356Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "PlayerStats.cs",
+              "DocumentMoniker": "E:\\MathQuiz\\Plugins\\MathQuiz\\Logic\\PlayerStats.cs",
+              "RelativeDocumentMoniker": "Plugins\\MathQuiz\\Logic\\PlayerStats.cs",
+              "ToolTip": "E:\\MathQuiz\\Plugins\\MathQuiz\\Logic\\PlayerStats.cs",
+              "RelativeToolTip": "Plugins\\MathQuiz\\Logic\\PlayerStats.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-24T02:09:43.669Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "Config.cs",
+              "DocumentMoniker": "E:\\MathQuiz\\Plugins\\MathQuiz\\Config.cs",
+              "RelativeDocumentMoniker": "Plugins\\MathQuiz\\Config.cs",
+              "ToolTip": "E:\\MathQuiz\\Plugins\\MathQuiz\\Config.cs",
+              "RelativeToolTip": "Plugins\\MathQuiz\\Config.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAG0AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-24T02:09:20.892Z",
               "EditorCaption": ""
             }
           ]

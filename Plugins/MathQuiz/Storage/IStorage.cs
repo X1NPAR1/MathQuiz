@@ -1,13 +1,11 @@
-﻿using MathQuiz.Logic;
-using SDG.Unturned;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using MathQuiz.Logic;
 
 namespace MathQuiz.Storage
 {
     public interface IStorage
     {
-        void Load(Dictionary<string, PlayerStats> target);
-
-        void Save(Dictionary<string, PlayerStats> source);
+        Dictionary<string, PlayerStats> LoadStats();
+        void SaveStats(Dictionary<string, PlayerStats> stats);
     }
 }

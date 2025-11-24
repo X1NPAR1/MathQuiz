@@ -1,74 +1,79 @@
-﻿using MathQuiz.Logic;
-using Newtonsoft.Json;
-using Rocket.Core.Logging;
-using SDG.Unturned;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using MathQuiz.Logic;
+using Newtonsoft.Json;
+using Rocket.Core.Logging;
 
 namespace MathQuiz.Storage
 {
     public class JSONStorage : IStorage
     {
-        private readonly string filePath;
+        private readonly string _filePath;
+        private readonly object _fileLock = new object();
 
         public JSONStorage(string filePath)
         {
-            this.filePath = filePath;
+            _filePath = filePath;
         }
 
-        public void Load(Dictionary<string, PlayerStats> target)
+        public Dictionary<string, PlayerStats> LoadStats()
         {
-            target.Clear();
-
             try
             {
-                if (!File.Exists(filePath))
+                lock (_fileLock)
                 {
-                    Logger.Log("[MathQuiz] JSON stats file not found, starting empty.");
-                    return;
-                }
-
-                string json = File.ReadAllText(filePath);
-                var loaded = JsonConvert.DeserializeObject<Dictionary<string, PlayerStats>>(json);
-
-                if (loaded == null)
-                {
-                    return;
-                }
-
-                foreach (var kv in loaded)
-                {
-                    if (kv.Value != null)
+                    if (!File.Exists(_filePath))
                     {
-                        target[kv.Key] = kv.Value;
+                        return new Dictionary<string, PlayerStats>();
                     }
-                }
 
-                Logger.Log("[MathQuiz] Loaded " + target.Count + " player stats from JSON.");
+                    string json = File.ReadAllText(_filePath);
+                    if (string.IsNullOrEmpty(json))
+                    {
+                        return new Dictionary<string, PlayerStats>();
+                    }
+
+                    var result = JsonConvert.DeserializeObject<Dictionary<string, PlayerStats>>(json);
+                    if (result == null)
+                    {
+                        return new Dictionary<string, PlayerStats>();
+                    }
+
+                    return result;
+                }
             }
             catch (Exception ex)
             {
-                Logger.LogError("[MathQuiz] Error loading JSON stats: " + ex.Message);
+                Logger.LogError("[MathQuiz][JSONStorage] Error loading stats: " + ex.Message);
+                return new Dictionary<string, PlayerStats>();
             }
         }
 
-        public void Save(Dictionary<string, PlayerStats> source)
+        public void SaveStats(Dictionary<string, PlayerStats> stats)
         {
+            if (stats == null)
+            {
+                return;
+            }
+
             try
             {
-                string dir = Path.GetDirectoryName(filePath);
-                if (!Directory.Exists(dir))
+                lock (_fileLock)
                 {
-                    Directory.CreateDirectory(dir);
-                }
+                    string directory = Path.GetDirectoryName(_filePath);
+                    if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
+                    {
+                        Directory.CreateDirectory(directory);
+                    }
 
-                string json = JsonConvert.SerializeObject(source, Formatting.Indented);
-                File.WriteAllText(filePath, json);
+                    string json = JsonConvert.SerializeObject(stats, Formatting.Indented);
+                    File.WriteAllText(_filePath, json);
+                }
             }
             catch (Exception ex)
             {
-                Logger.LogError("[MathQuiz] Error saving JSON stats: " + ex.Message);
+                Logger.LogError("[MathQuiz][JSONStorage] Error saving stats: " + ex.Message);
             }
         }
     }
